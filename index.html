@@ -176,6 +176,44 @@
       </form>
     </div>
   </div>
+    <!-- BOTÓN PLAN DE NEGOCIO Y FOOTER -->
+  <div class="max-w-md mx-auto px-4 mt-5 text-center space-y-4">
+    <button type="button" onclick="document.getElementById('modal-plan').classList.remove('hidden')" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-gray-50 text-gray-800 font-extrabold text-xs border border-gray-200 shadow-sm flex items-center justify-center gap-2">
+      📘 Ver Plan de Negocio y Comisiones (20%)
+    </button>
+    <footer class="text-[11px] text-gray-400 leading-relaxed pt-2">
+      <p class="font-bold text-gray-500">© 2026 ZettaApps — Todos los derechos reservados.</p>
+      <p>Programa Oficial de Aliados y Promotores • Táchira, Venezuela</p>
+    </footer>
+  </div>
+
+  <!-- MODAL PLAN DE NEGOCIO -->
+  <div id="modal-plan" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-3.5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+        <h3 class="text-sm font-extrabold text-gray-900">📘 Plan de Negocio ZettaPromotores</h3>
+        <button type="button" onclick="document.getElementById('modal-plan').classList.add('hidden')" class="text-gray-400 hover:text-gray-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-gray-700 leading-relaxed">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <p class="font-extrabold text-emerald-900">💰 1. ¿Cómo ganas dinero?</p>
+          <p class="mt-1">Ganas el <strong>20% de comisión directa</strong> por cada comercio que se registre con tu enlace o código y active su plan pago ($15 o $25 USD).</p>
+        </div>
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+          <p class="font-extrabold text-gray-900">🚀 2. Proceso de Venta en 3 Pasos</p>
+          <p class="mt-1"><strong>1)</strong> Muestra la <em>Tienda Demo</em> al comerciante.<br/><strong>2)</strong> Regístralo desde tu <em>Link de Promotor</em> con 7 días gratis.<br/><strong>3)</strong> Al pagar su plan, tu comisión aparece al instante en tu billetera.</p>
+        </div>
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3">
+          <p class="font-extrabold text-gray-900">🏦 3. Retiros Rápidos y Flexibles</p>
+          <p class="mt-1">Agrega tus cuentas en <strong>Mis Cuentas</strong> (Pago Móvil, Transferencia Bancaria o Binance USDT) y solicita tu retiro cuando quieras sin mínimos complicados.</p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('modal-plan').classList.add('hidden')" class="w-full py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs">
+        ¡Entendido!
+      </button>
+    </div>
+  </div>
+
   <script>
     const MASTER_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynJ0jUZx39U8mKRuVT-9OkhjxrcXIGXEgu-MYoRkTOBJ_BTX7HtGb8wLl1IoGBvCni/exec";
     const ZETTAWEB_URL = "https://" + "rtpluscujar-crypto.github.io/ZettaWeb/";
