@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZettaPromotores — Billetera y Panel de Aliados</title>
+  <script src="https://tailwindcss.com"></script>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="text-slate-900 min-h-screen pb-16">
+  <header class="bg-slate-950 text-white sticky top-0 z-30 border-b border-slate-800 shadow-md">
+    <div class="max-w-xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold flex items-center justify-center text-lg shadow">Z</div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight leading-none">ZettaPromotores</h1>
+          <p class="text-[11px] text-emerald-400 font-semibold mt-0.5">Red de Aliados & Billetera</p>
+        </div>
+      </div>
+      <button id="btn-logout" onclick="logout()" class="hidden text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700">Salir</button>
+    </div>
+  </header>
+
+  <main id="auth-view" class="max-w-md mx-auto px-4 pt-6 fade-in">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
+        <button id="tab-login" onclick="switchAuthTab('login')" class="py-3.5 text-xs font-extrabold text-emerald-700 bg-white border-b-2 border-emerald-600">🔑 Iniciar Sesión</button>
+        <button id="tab-reg" onclick="switchAuthTab('register')" class="py-3.5 text-xs font-bold text-slate-500 hover:text-slate-800">✨ Registrarme Nuevo</button>
+      </div>
+      <form id="form-login" onsubmit="handleLogin(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Usuario o Código de Promotor *</label>
+          <input id="login-user" type="text" required placeholder="Ej: tony o ZTA-TONY123" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña / PIN *</label>
+          <input id="login-pass" type="password" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-emerald-600" />
+        </div>
+        <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition">Entrar a mi Billetera →</button>
+      </form>
+      <form id="form-register" onsubmit="handleRegister(event)" class="hidden p-5 space-y-3.5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900">🎉 Gana <strong>20% de comisión</strong> por cada comercio que active su tienda con tu código automático.</div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nombre y Apellido *</label>
+          <input id="reg-nombre" type="text" required placeholder="Ej: Carlos Pérez" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp (con código país) *</label>
+          <input id="reg-wa" type="tel" required placeholder="Ej: 584141234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-emerald-600" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Usuario (Login) *</label>
+            <input id="reg-user" type="text" required placeholder="carlosp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold lowercase outline-none focus:border-emerald-600" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Contraseña / PIN *</label>
+            <input id="reg-pass" type="password" required placeholder="1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold outline-none focus:border-emerald-600" />
+          </div>
+        </div>
+        <button id="btn-reg-submit" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm shadow-sm transition">🚀 Crear mi Cuenta y Código</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="dash-view" class="hidden max-w-xl mx-auto px-4 pt-5 space-y-5 fade-in">
+    <section class="bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-5 shadow-lg border border-slate-800">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-xs text-slate-400 font-semibold">Hola, <span id="d-nombre" class="text-white font-bold">Promotor</span></p>
+          <p class="text-[11px] text-emerald-400 font-bold mt-0.5">Comisión activa: <span id="d-porc">20</span>% por venta</p>
+        </div>
+        <span id="d-codigo" class="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-extrabold text-xs tracking-wide">ZTA-000</span>
+      </div>
+      <div class="mt-5 grid grid-cols-2 gap-3 bg-white/5 rounded-xl p-3.5 border border-white/10">
+        <div>
+          <p class="text-[11px] text-slate-400 font-semibold">Disponible para Retirar</p>
+          <p class="text-2xl font-extrabold text-emerald-400 mt-0.5">$<span id="d-disponible">0.00</span></p>
+        </div>
+        <div class="border-l border-white/10 pl-3">
+          <p class="text-[11px] text-slate-400 font-semibold">Total Generado</p>
+          <p class="text-lg font-bold text-white mt-1">$<span id="d-total">0.00</span></p>
+          <p class="text-[10px] text-slate-400">Retirado/Pend: $<span id="d-comprometido">0.00</span></p>
+        </div>
+      </div>
+      <div class="mt-4 space-y-2">
+        <div class="flex items-center gap-2 bg-slate-950/80 border border-slate-700 rounded-xl p-2">
+          <input id="d-ref-link" type="text" readonly class="flex-1 bg-transparent text-[11px] text-slate-300 font-mono outline-none px-1" />
+          <button onclick="copyRefLink()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shrink-0">Copiar Link</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="openWithdrawModal()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow">💸 Solicitar Retiro</button>
+          <a href="https://github.io" target="_blank" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs text-center border border-white/15">🛍️ Ver Tienda Demo</a>
+        </div>
+      </div>
+    </section>
+    <div class="grid grid-cols-3 bg-white p-1 rounded-xl border border-slate-200 shadow-sm text-xs font-extrabold">
+      <button id="subtab-cli" onclick="switchSubTab('cli')" class="py-2 rounded-lg bg-slate-900 text-white">🏪 Clientes (<span id="cnt-cli">0</span>)</button>
+      <button id="subtab-cta" onclick="switchSubTab('cta')" class="py-2 rounded-lg text-slate-600">🏦 Mis Cuentas (<span id="cnt-cta">0</span>)</button>
+      <button id="subtab-ret" onclick="switchSubTab('ret')" class="py-2 rounded-lg text-slate-600">🧾 Retiros (<span id="cnt-ret">0</span>)</button>
+    </div>
+
+    <section id="panel-cli" class="space-y-2.5"></section>
+
+    <section id="panel-cta" class="hidden space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-extrabold text-slate-700 uppercase tracking-wider">Cuentas de Cobro Guardadas</h2>
+        <button onclick="openAccountModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm">+ Agregar Cuenta</button>
+      </div>
+      <div id="accounts-list" class="space-y-2.5"></div>
+    </section>
+
+    <section id="panel-ret" class="hidden space-y-2.5"></section>
+  </main>
+
+  <div id="modal-account" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900">🏦 Agregar Cuenta de Cobro</h3>
+        <button onclick="closeAccountModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <form onsubmit="saveNewAccount(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Cuenta *</label>
+          <select id="acc-tipo" onchange="toggleAccountFields()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white outline-none">
+            <option value="Pago Móvil">📱 Pago Móvil (Venezuela)</option>
+            <option value="Transferencia">🏦 Transferencia Bancaria</option>
+            <option value="Binance Pay / USDT">🟡 Binance Pay / USDT</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Alias o Etiqueta (Ej: Mi Banesco) *</label>
+          <input id="acc-alias" type="text" required placeholder="Ej: Banesco Personal" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+        </div>
+        <div id="acc-fields-dynamic" class="space-y-2.5"></div>
+        <button id="btn-save-acc" type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">💾 Guardar Cuenta</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-withdraw" class="hidden fixed inset-0 z-50 bg-slate-950/70 flex items-end sm:items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-sm font-extrabold text-slate-900">💸 Solicitar Retiro de Comisiones</h3>
+        <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <form onsubmit="submitWithdraw(event)" class="space-y-3.5">
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-900">Saldo Disponible:</span>
+          <span class="text-base font-extrabold text-emerald-700">$<span id="w-max">0.00</span> USD</span>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Monto a Retirar (USD) *</label>
+          <input id="w-monto" type="number" step="0.01" min="1" required placeholder="0.00" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-extrabold outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Selecciona la Cuenta de Destino *</label>
+          <select id="w-cuenta" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold bg-white outline-none"></select>
+        </div>
+        <button id="btn-submit-w" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm">✅ Confirmar Solicitud (Pendiente)</button>
+      </form>
+    </div>
+  </div>
+  <script>
+    const MASTER_SCRIPT_URL = "https://google.com";
+    const ZETTAWEB_URL = "https://github.io";
+    const SOPORTE_WA = "584264449937";
+    let sessionData = null;
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === "login";
+      document.getElementById("form-login").classList.toggle("hidden", !isLogin);
+      document.getElementById("form-register").classList.toggle("hidden", isLogin);
+      document.getElementById("tab-login").className = isLogin ? "py-3.5 text-xs font-extrabold text-emerald-700 bg-white border-b-2 border-emerald-600" : "py-3.5 text-xs font-bold text-slate-500 hover:text-slate-800";
+      document.getElementById("tab-reg").className = !isLogin ? "py-3.5 text-xs font-extrabold text-emerald-700 bg-white border-b-2 border-emerald-600" : "py-3.5 text-xs font-bold text-slate-500 hover:text-slate-800";
+    }
+
+    async function callApi(params) {
+      const qs = new URLSearchParams(params).toString();
+      const res = await fetch(MASTER_SCRIPT_URL + "?" + qs);
+      return await res.json();
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-login-submit");
+      btn.disabled = true; btn.textContent = "Verificando...";
+      try {
+        const user = document.getElementById("login-user").value.trim();
+        const pass = document.getElementById("login-pass").value.trim();
+        const data = await callApi({ action: "loginPromotor", username: user, password: pass });
+        if (!data.ok) { alert(data.error || "Error al iniciar sesión"); return; }
+        localStorage.setItem("zetta_prom_auth", JSON.stringify({ u: user, p: pass }));
+        renderDashboard(data);
+      } catch (err) { alert("Error de conexión: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "Entrar a mi Billetera →"; }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-reg-submit");
+      btn.disabled = true; btn.textContent = "Creando cuenta...";
+      try {
+        const nombre = document.getElementById("reg-nombre").value.trim();
+        const whatsapp = document.getElementById("reg-wa").value.trim();
+        const username = document.getElementById("reg-user").value.trim().toLowerCase();
+        const password = document.getElementById("reg-pass").value.trim();
+        const data = await callApi({ action: "registerPromotor", nombre, whatsapp, username, password });
+        if (!data.ok) { alert(data.error || "No se pudo registrar"); return; }
+        localStorage.setItem("zetta_prom_auth", JSON.stringify({ u: username, p: password }));
+        renderDashboard(data);
+      } catch (err) { alert("Error de conexión: " + err.message); }
+      finally { btn.disabled = false; btn.textContent = "🚀 Crear mi Cuenta y Código"; }
+    }
+
+    function logout() {
+      localStorage.removeItem("zetta_prom_auth");
+      sessionData = null;
+      document.getElementById("dash-view").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("auth-view").classList.remove("hidden");
+    }
+
+    function renderDashboard(data) {
+      sessionData = data;
+      const p = data.promotor, r = data.resumen;
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("dash-view").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+      document.getElementById("d-nombre").textContent = p.nombre;
+      document.getElementById("d-porc").textContent = p.porcentaje;
+      document.getElementById("d-codigo").textContent = p.codigo;
+      document.getElementById("d-disponible").textContent = r.disponible.toFixed(2);
+      document.getElementById("d-total").textContent = r.totalGanado.toFixed(2);
+      document.getElementById("d-comprometido").textContent = r.comprometido.toFixed(2);
+      document.getElementById("d-ref-link").value = ZETTAWEB_URL + "?ref=" + encodeURIComponent(p.codigo);
+      document.getElementById("cnt-cli").textContent = data.referidos.length;
+      document.getElementById("cnt-cta").textContent = p.cuentas.length;
+      document.getElementById("cnt-ret").textContent = data.retiros.length;
+      const cliEl = document.getElementById("panel-cli");
+      cliEl.innerHTML = !data.referidos.length
+        ? `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">Aún no tienes comercios registrados con tu código <strong>${p.codigo}</strong>.</div>`
+        : data.referidos.map(c => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between"><div><p class="text-sm font-extrabold text-slate-900">${c.negocio}</p><p class="text-[11px] text-slate-500">${c.plan} • ${String(c.fecha).slice(0,10)}</p></div><div class="text-right"><p class="text-sm font-extrabold ${c.comision > 0 ? 'text-emerald-600' : 'text-slate-400'}">+$${c.comision.toFixed(2)}</p><span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${c.montoPlan > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">${c.montoPlan > 0 ? 'Plan Pago' : 'En Prueba'}</span></div></div>`).join("");
+      renderAccountsList();
+      const retEl = document.getElementById("panel-ret");
+      retEl.innerHTML = !data.retiros.length
+        ? `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">No has solicitado retiros todavía.</div>`
+        : data.retiros.map(rt => { const ok = rt.estado.toLowerCase() === "cancelada"; return `<div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-xs font-extrabold text-slate-900">${rt.metodo} • ${rt.id}</p><p class="text-[11px] text-slate-500 truncate">${rt.cuenta}</p><p class="text-[10px] text-slate-400">${rt.fecha}</p></div><div class="text-right shrink-0"><p class="text-sm font-extrabold text-slate-900">$${rt.monto.toFixed(2)}</p><span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${ok ? '✅ Cancelada' : '⏳ Pendiente'}</span></div></div>`; }).join("");
+    }
+    function renderAccountsList() {
+      const cuentas = sessionData.promotor.cuentas || [];
+      document.getElementById("cnt-cta").textContent = cuentas.length;
+      const listEl = document.getElementById("accounts-list");
+      listEl.innerHTML = !cuentas.length
+        ? `<div class="bg-white p-6 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-500">No tienes cuentas agregadas. Toca <strong>+ Agregar Cuenta</strong>.</div>`
+        : cuentas.map((c, idx) => `<div class="bg-white p-3.5 rounded-xl border border-slate-200 flex items-start justify-between gap-2"><div><span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-slate-100 text-slate-700">${c.tipo}</span><p class="text-sm font-extrabold text-slate-900 mt-1">${c.alias}</p><p class="text-xs text-slate-600 mt-0.5">${c.resumen}</p></div><button onclick="deleteAccount(${idx})" class="text-xs font-bold text-rose-600 px-2 py-1">Eliminar</button></div>`).join("");
+    }
+
+    function switchSubTab(tab) {
+      ["cli", "cta", "ret"].forEach(t => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("subtab-" + t).className = t === tab ? "py-2 rounded-lg bg-slate-900 text-white" : "py-2 rounded-lg text-slate-600";
+      });
+    }
+
+    function copyRefLink() {
+      const inp = document.getElementById("d-ref-link");
+      inp.select();
+      navigator.clipboard.writeText(inp.value);
+      alert("✅ Enlace de promotor copiado.");
+    }
+
+    function openAccountModal() { toggleAccountFields(); document.getElementById("modal-account").classList.remove("hidden"); }
+    function closeAccountModal() { document.getElementById("modal-account").classList.add("hidden"); }
+    function toggleAccountFields() {
+      const tipo = document.getElementById("acc-tipo").value;
+      const box = document.getElementById("acc-fields-dynamic");
+      if (tipo === "Pago Móvil") {
+        box.innerHTML = `<input id="f-banco" type="text" required placeholder="Banco (Banesco, Mercantil...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-ced" type="text" required placeholder="Cédula o RIF (V-12345678)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-tel" type="tel" required placeholder="Teléfono (04141234567)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
+      } else if (tipo === "Transferencia") {
+        box.innerHTML = `<input id="f-banco" type="text" required placeholder="Banco" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-cta" type="text" required placeholder="Cuenta (20 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-titular" type="text" required placeholder="Titular y Cédula/RIF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
+      } else {
+        box.innerHTML = `<input id="f-binance" type="text" required placeholder="Correo Binance, Pay ID o USDT (TRC20)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
+      }
+    }
+
+    async function saveNewAccount(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-save-acc");
+      btn.disabled = true; btn.textContent = "Guardando...";
+      const tipo = document.getElementById("acc-tipo").value;
+      const alias = document.getElementById("acc-alias").value.trim();
+      let resumen = tipo === "Pago Móvil"
+        ? `${document.getElementById("f-banco").value.trim()} | ${document.getElementById("f-ced").value.trim()} | ${document.getElementById("f-tel").value.trim()}`
+        : tipo === "Transferencia"
+        ? `${document.getElementById("f-banco").value.trim()} | Cta: ${document.getElementById("f-cta").value.trim()} | ${document.getElementById("f-titular").value.trim()}`
+        : `Binance/USDT: ${document.getElementById("f-binance").value.trim()}`;
+      const nuevas = [...(sessionData.promotor.cuentas || []), { tipo, alias, resumen }];
+      const res = await callApi({ action: "savePromotorAccounts", codigo: sessionData.promotor.codigo, cuentas: JSON.stringify(nuevas) });
+      btn.disabled = false; btn.textContent = "💾 Guardar Cuenta";
+      if (res.ok) { sessionData.promotor.cuentas = nuevas; renderAccountsList(); closeAccountModal(); e.target.reset(); }
+      else { alert(res.error || "Error al guardar"); }
+    }
+
+    async function deleteAccount(idx) {
+      if (!confirm("¿Eliminar esta cuenta?")) return;
+      const nuevas = sessionData.promotor.cuentas.filter((_, i) => i !== idx);
+      const res = await callApi({ action: "savePromotorAccounts", codigo: sessionData.promotor.codigo, cuentas: JSON.stringify(nuevas) });
+      if (res.ok) { sessionData.promotor.cuentas = nuevas; renderAccountsList(); }
+    }
+
+    function openWithdrawModal() {
+      const disp = sessionData.resumen.disponible, cuentas = sessionData.promotor.cuentas || [];
+      if (disp <= 0) { alert("Aún no tienes saldo disponible."); return; }
+      if (!cuentas.length) { alert("Agrega primero una cuenta en 'Mis Cuentas'."); switchSubTab("cta"); return; }
+      document.getElementById("w-max").textContent = disp.toFixed(2);
+      const inpM = document.getElementById("w-monto"); inpM.max = disp; inpM.value = disp.toFixed(2);
+      document.getElementById("w-cuenta").innerHTML = cuentas.map((c, i) => `<option value="${i}">${c.tipo} — ${c.alias} (${c.resumen})</option>`).join("");
+      document.getElementById("modal-withdraw").classList.remove("hidden");
+    }
+    function closeWithdrawModal() { document.getElementById("modal-withdraw").classList.add("hidden"); }
+
+    async function submitWithdraw(e) {
+      e.preventDefault();
+      const disp = sessionData.resumen.disponible, monto = Number(document.getElementById("w-monto").value);
+      if (monto <= 0 || monto > disp) { alert("Monto inválido."); return; }
+      const cta = sessionData.promotor.cuentas[Number(document.getElementById("w-cuenta").value)];
+      const btn = document.getElementById("btn-submit-w"); btn.disabled = true; btn.textContent = "Procesando...";
+      const res = await callApi({ action: "requestPayout", codigo: sessionData.promotor.codigo, nombre: sessionData.promotor.nombre, monto, metodo: cta.tipo, datosCuenta: `${cta.alias}: ${cta.resumen}` });
+      btn.disabled = false; btn.textContent = "✅ Confirmar Solicitud (Pendiente)";
+      if (res.ok) {
+        closeWithdrawModal();
+        const saved = JSON.parse(localStorage.getItem("zetta_prom_auth") || "{}");
+        if (saved.u) { const fresh = await callApi({ action: "loginPromotor", username: saved.u, password: saved.p }); if (fresh.ok) renderDashboard(fresh); }
+        switchSubTab("ret");
+        const msg = `💸 *Solicitud de Retiro ZettaPromotores*\n\n🆔 *ID:* ${res.idRetiro}\n👤 *Promotor:* ${sessionData.promotor.nombre} (${sessionData.promotor.codigo})\n💵 *Monto:* $${monto.toFixed(2)} USD\n🏦 *Destino:* ${cta.tipo} — ${cta.alias}\n📋 *Datos:* ${cta.resumen}\n⏳ *Estado:* Pendiente`;
+        window.open("https://wa.me" + SOPORTE_WA + "?text=" + encodeURIComponent(msg), "_blank");
+      } else { alert(res.error || "Error al procesar retiro"); }
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const saved = JSON.parse(localStorage.getItem("zetta_prom_auth") || "null");
+      if (saved && saved.u && saved.p) { const data = await callApi({ action: "loginPromotor", username: saved.u, password: saved.p }); if (data.ok) renderDashboard(data); }
+    });
+  </script>
+</body>
+</html>
