@@ -333,17 +333,45 @@
 
     function openAccountModal() { toggleAccountFields(); document.getElementById("modal-account").classList.remove("hidden"); }
     function closeAccountModal() { document.getElementById("modal-account").classList.add("hidden"); }
-    function toggleAccountFields() {
+        function toggleAccountFields() {
       const tipo = document.getElementById("acc-tipo").value;
       const box = document.getElementById("acc-fields-dynamic");
+      const bancosSelect = `
+        <select id="f-banco" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold bg-white outline-none">
+          <option value="">Selecciona el Banco *</option>
+          <option value="Banco de Venezuela">Banco de Venezuela</option>
+          <option value="Banesco">Banesco</option>
+          <option value="Mercantil">Mercantil</option>
+          <option value="BBVA Provincial">BBVA Provincial</option>
+          <option value="BNC (Nacional de Crédito)">BNC (Nacional de Crédito)</option>
+          <option value="Bancamiga">Bancamiga</option>
+          <option value="Banplus">Banplus</option>
+          <option value="Bancaribe">Bancaribe</option>
+          <option value="Banco Exterior">Banco Exterior</option>
+          <option value="Banco Plaza">Banco Plaza</option>
+          <option value="Banco Sofitasa">Banco Sofitasa</option>
+          <option value="Banco Fondo Común (BFC)">Banco Fondo Común (BFC)</option>
+          <option value="Banco del Tesoro">Banco del Tesoro</option>
+          <option value="Banco Bicentenario">Banco Bicentenario</option>
+          <option value="100% Banco">100% Banco</option>
+          <option value="Banco Activo">Banco Activo</option>
+          <option value="Banco Caroní">Banco Caroní</option>
+          <option value="DelSur">DelSur</option>
+          <option value="Venezolano de Crédito">Venezolano de Crédito</option>
+          <option value="Mi Banco">Mi Banco</option>
+          <option value="Bancrecer">Bancrecer</option>
+          <option value="N58 Banco Digital">N58 Banco Digital</option>
+          <option value="R4 (Mi Banco)">R4 (Mi Banco)</option>
+        </select>`;
       if (tipo === "Pago Móvil") {
-        box.innerHTML = `<input id="f-banco" type="text" required placeholder="Banco (Banesco, Mercantil...)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-ced" type="text" required placeholder="Cédula o RIF (V-12345678)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-tel" type="tel" required placeholder="Teléfono (04141234567)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
+        box.innerHTML = bancosSelect + `<input id="f-ced" type="text" required placeholder="Cédula o RIF (V-12345678)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-tel" type="tel" required placeholder="Teléfono (04141234567)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
       } else if (tipo === "Transferencia") {
-        box.innerHTML = `<input id="f-banco" type="text" required placeholder="Banco" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-cta" type="text" required placeholder="Cuenta (20 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-titular" type="text" required placeholder="Titular y Cédula/RIF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
+        box.innerHTML = bancosSelect + `<input id="f-cta" type="text" required placeholder="Cuenta (20 dígitos)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" /><input id="f-titular" type="text" required placeholder="Titular y Cédula/RIF" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
       } else {
         box.innerHTML = `<input id="f-binance" type="text" required placeholder="Correo Binance, Pay ID o USDT (TRC20)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />`;
       }
     }
+
 
     async function saveNewAccount(e) {
       e.preventDefault();
